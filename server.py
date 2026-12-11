@@ -165,6 +165,11 @@ class SurveyHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
 
+        if path == "/admin" or path == "/admin.html":
+            if not self.require_admin():
+                return
+            path = "/1/admin.html"
+
         if path == "/api/admin/responses":
             if not self.require_admin():
                 return
