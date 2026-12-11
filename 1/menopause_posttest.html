@@ -389,7 +389,7 @@
       document.getElementById("progressFill").style.width = `${(answered / questions.length) * 100}%`;
     }
 
-    function submitQuiz() {
+    async function submitQuiz() {
       let firstMissing = null;
       const answers = [];
 
@@ -432,6 +432,18 @@
       `).join("");
 
       window._latestSubmission = { type: "後測", name, group, time: now, answers };
+
+      try {
+        const response = await fetch("/api/responses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(window._latestSubmission)
+        });
+        if (!response.ok) throw new Error("儲存失敗");
+        document.getElementById("resultMeta").textContent += " ｜ 已安全儲存至雲端資料庫";
+      } catch (error) {
+        document.getElementById("resultMeta").textContent += " ｜ 雲端儲存失敗，請保留本頁回覆";
+      }
 
       formEl.style.display = "none";
       document.getElementById("submitArea").style.display = "none";

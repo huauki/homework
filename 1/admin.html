@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>更年期問卷回覆管理</title>
+  <style>
+    body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f6f3ec; color: #26332e; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 24px auto; }
+    h1 { margin: 0 0 12px; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; background: #526d64; color: white; cursor: pointer; }
+    .stat { color: #66706a; }
+    table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    th, td { border: 1px solid #dde2dc; padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #edf2ee; }
+    .answers { max-width: 520px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>更年期問卷回覆管理</h1>
+    <div class="toolbar">
+      <button type="button" onclick="loadResponses()">重新整理</button>
+      <button type="button" onclick="downloadCSV()">匯出全部 CSV</button>
+      <span id="stat" class="stat"></span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>編號</th><th>類型</th><th>填答者</th><th>場次</th><th>時間</th><th>答案</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <script>
+    let latest = [];
+
+    async function loadResponses() {
+      try {
+        const response = await fetch("/api/admin/responses");
+        if (!response.ok) throw new Error("驗證失敗或無權限");
+        latest = await response.json();
+        document.getElementById("stat").textContent = `共 ${latest.length} 筆回覆`;
+        document.getElementById("rows").innerHTML = latest.map(row => {
+          const answers = row.answers.map(answer =>
+            `第${answer.num}題：(${answer.choiceIndex}) ${answer.choiceText}`
+          ).join("\n");
+          return `<tr><td>${row.id}</td><td>${row.type}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.group)}</td><td>${escapeHtml(row.time)}</td><td class="answers">${escapeHtml(answers)}</td></tr>`;
+        }).join("");
+      } catch (error) {
+        document.getElementById("stat").textContent = error.message;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function downloadCSV() {
+      window.location.href = "/api/admin/responses.csv";
+    }
+
+    loadResponses();
+  </script>
+</body>
+</html>
