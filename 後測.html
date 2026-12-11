@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <title>更年期健康衛教・後測問卷</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="後測.html" aria-label="後測問卷首頁">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" role="img">
+              <path d="M16 5v22M5 16h22" />
+              <circle cx="16" cy="16" r="10" />
+            </svg>
+          </span>
+          <span>更年期健康衛教</span>
+        </a>
+        <div class="topbar-actions">
+          <a class="test-switch" href="index.html">前測</a>
+          <a class="test-switch active" href="後測.html">後測</a>
+          <div class="progress-summary" aria-live="polite">
+            <span id="progressText">第 1 題，共 6 題</span>
+            <span class="progress-track" aria-hidden="true">
+              <span id="progressBar"></span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <section id="surveyView" class="survey-card" aria-labelledby="questionTitle">
+        <div class="card-head">
+          <span id="categoryLabel" class="eyebrow">健康認知</span>
+          <button id="clearButton" class="text-button" type="button">清除答案</button>
+        </div>
+
+        <div class="question-wrap">
+          <p id="questionNumber" class="question-number">01</p>
+          <h1 id="questionTitle"></h1>
+        </div>
+
+        <form id="answerForm">
+          <fieldset>
+            <legend class="sr-only">請選擇一個答案</legend>
+            <div id="options" class="options"></div>
+          </fieldset>
+        </form>
+
+        <div class="card-footer">
+          <button id="prevButton" class="nav-button secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            上一題
+          </button>
+          <button id="nextButton" class="nav-button primary" type="button">
+            <span id="nextButtonText">下一題</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section id="completeView" class="complete-card" hidden aria-labelledby="completeTitle">
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="m9 16 5 5L24 11" />
+          </svg>
+        </div>
+        <span class="eyebrow">問卷完成</span>
+        <h1 id="completeTitle">感謝您的參與</h1>
+        <p>您已完成全部 6 題。您的回答已儲存在此裝置中，可隨時重新檢視。</p>
+        <div class="complete-actions">
+          <button id="reviewButton" class="nav-button secondary" type="button">重新檢視答案</button>
+          <button id="restartButton" class="nav-button primary" type="button">重新填寫</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="後測.js"></script>
+  </body>
+</html>
