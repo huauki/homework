@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>更年期健康衛教「前測」問卷</title>
+  <style>
+    :root {
+      --bg: #fdfaf6;
+      --card: #ffffff;
+      --primary: #4e7d63;
+      --primary-light: #e8f1ec;
+      --accent: #d97b66;
+      --text: #2f3632;
+      --muted: #66706a;
+      --border: #dce3de;
+      --error: #c94a4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(253, 250, 246, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e4ebe6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .container {
+      max-width: 720px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+    .header-card {
+      background: linear-gradient(135deg, #4e7d63 0%, #64967a 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(78, 125, 99, 0.16);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      line-height: 1.35;
+    }
+    .header-card p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+    .info-card, .q-card, .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .q-card.unanswered {
+      border: 2px solid var(--error);
+      background: #fff9f9;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 560px) {
+      .field-row { grid-template-columns: 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+    .q-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+    .q-num {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 8px;
+      margin-right: 8px;
+      font-size: 0.95rem;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 1.05rem;
+      background: #fff;
+    }
+    .opt-label:hover {
+      border-color: var(--primary);
+      background: #f7fbf8;
+    }
+    .opt-label input[type="radio"] {
+      margin-top: 4px;
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .opt-label.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:active { transform: scale(0.99); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+      min-width: 200px;
+    }
+    .btn-secondary {
+      background: #eef2ef;
+      color: var(--text);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .error-banner {
+      display: none;
+      background: #fdecec;
+      color: var(--error);
+      border: 1px solid #f5c2c2;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .result-card { display: none; }
+    .summary-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2f3632;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="progress-label">
+        <span>前測問卷填答進度</span>
+        <span id="progressText">0 / 6 題</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-card">
+      <span class="badge">更年期健康衛教・前測</span>
+      <h1>更年期健康衛教「前測」問卷</h1>
+      <p>共 6 題，皆為單選題。請依您目前的真實想法作答即可。</p>
+    </div>
+
+    <div class="info-card">
+      <div class="field-row">
+        <div>
+          <label class="field-label" for="respondentName">姓名或暱稱（選填）</label>
+          <input type="text" id="respondentName" placeholder="例如：王小姐 / 編號 01" />
+        </div>
+        <div>
+          <label class="field-label" for="respondentGroup">場次 / 班別（選填）</label>
+          <input type="text" id="respondentGroup" placeholder="例如：12/11 上午場" />
+        </div>
+      </div>
+    </div>
+
+    <div id="errorBanner" class="error-banner">尚有未完成題目，已為您標示紅框並捲動至該題。</div>
+
+    <form id="quizForm" novalidate></form>
+
+    <div class="btn-group" id="submitArea">
+      <button type="button" class="btn-primary" onclick="submitQuiz()">送出前測問卷</button>
+      <button type="button" class="btn-secondary" onclick="resetQuiz()">清除重填</button>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <h2 style="margin-top:0; color:var(--primary);">已完成前測作答！</h2>
+      <p id="resultMeta" style="color:var(--muted);"></p>
+      <div id="summaryList"></div>
+      <div class="btn-group">
+        <button type="button" class="btn-primary" onclick="copyResult()">一鍵複製回報文字</button>
+        <button type="button" class="btn-accent" onclick="downloadCSV()">匯出 CSV 檔</button>
+        <button type="button" class="btn-secondary" onclick="editAgain()">返回修改答案</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製到剪貼簿！</div>
+
+  <script>
+    const questions = [
+      {
+        q: "面對更年期出現的熱潮紅、盜汗或睡眠困擾時，下列哪一種處理態度較符合您的想法？",
+        options: [
+          "只能忍耐，等更年期過去自然就會好",
+          "可以透過調整作息、環境或尋求醫療諮詢來改善",
+          "只要吃朋友推薦的保健食品就完全不用管其他方式",
+          "不太確定該怎麼處理"
+        ]
+      },
+      {
+        q: "關於更年期荷爾蒙治療與保健食品，下列哪一項說法最接近您的看法？",
+        options: [
+          "吃荷爾蒙藥物一定會得癌症，絕對不能碰",
+          "吃植物配方或保健食品就足以解決所有更年期問題，不需要就醫或運動",
+          "荷爾蒙治療有其適應症與風險，需由醫師評估；保健食品僅為輔助，不能取代醫療與生活調整",
+          "沒有特別想法或不清楚"
+        ]
+      },
+      {
+        q: "停經後若篩檢發現骨密度偏低，下列哪一種做法最合適？",
+        options: [
+          "沒有明顯疼痛就不用理會，也不要去醫院",
+          "只要靠飲食或保健食品就好，不用運動也不用回診",
+          "應儘速回診與醫師討論，並配合負重／肌力運動與均衡營養",
+          "不清楚骨密度偏低需要做什麼"
+        ]
+      },
+      {
+        q: "關於更年期情緒波動或容易生氣的狀況，下列哪一項看法較貼近您的想法？",
+        options: [
+          "只是單純「神經質」或脾氣不好，忍住就好",
+          "與荷爾蒙變化及身心壓力有關，需要理解與適當調適",
+          "只要家人不要惹我，就不會有情緒問題",
+          "不太了解原因"
+        ]
+      },
+      {
+        q: "在家庭中面對更年期帶來的身心變化時，下列哪一項作法較有助於彼此相處？",
+        options: [
+          "各自承受、少溝通，避免吵架",
+          "只要伴侶不說話就代表不在乎",
+          "彼此坦誠溝通困擾，伴侶透過傾聽、理解與共同參與健康生活來支持",
+          "不確定伴侶可以怎麼幫忙"
+        ]
+      },
+      {
+        q: "對於在團體衛教中談論更年期身體變化，您目前的感受是？",
+        options: [
+          "覺得很不好意思，完全不想面對或討論",
+          "有些害羞或顧慮，但願意在安全、尊重的環境中了解資訊",
+          "很自在，樂於與他人交流學習",
+          "沒有特別感受"
+        ]
+      }
+    ];
+
+    const formEl = document.getElementById("quizForm");
+
+    function renderQuestions() {
+      formEl.innerHTML = questions.map((item, idx) => {
+        const optsHtml = item.options.map((opt, oIdx) => `
+          <label class="opt-label" id="lbl_${idx}_${oIdx}">
+            <input type="radio" name="q${idx}" value="${oIdx}" onchange="handleSelect(${idx}, ${oIdx})" />
+            <span>${opt}</span>
+          </label>
+        `).join("");
+        return `
+          <div class="q-card" id="card_${idx}">
+            <div class="q-title"><span class="q-num">第 ${idx + 1} 題</span>${item.q}</div>
+            <div class="options">${optsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleSelect(qIdx, oIdx) {
+      const card = document.getElementById(`card_${qIdx}`);
+      card.classList.remove("unanswered");
+      questions[qIdx].options.forEach((_, i) => {
+        const lbl = document.getElementById(`lbl_${qIdx}_${i}`);
+        lbl.classList.toggle("selected", i === oIdx);
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let answered = 0;
+      questions.forEach((_, idx) => {
+        if (document.querySelector(`input[name="q${idx}"]:checked`)) answered++;
+      });
+      document.getElementById("progressText").textContent = `${answered} / ${questions.length} 題`;
+      document.getElementById("progressFill").style.width = `${(answered / questions.length) * 100}%`;
+    }
+
+    function submitQuiz() {
+      let firstMissing = null;
+      const answers = [];
+
+      questions.forEach((item, idx) => {
+        const checked = document.querySelector(`input[name="q${idx}"]:checked`);
+        const card = document.getElementById(`card_${idx}`);
+        if (!checked) {
+          card.classList.add("unanswered");
+          if (!firstMissing) firstMissing = card;
+        } else {
+          card.classList.remove("unanswered");
+          const optIdx = parseInt(checked.value, 10);
+          answers.push({
+            num: idx + 1,
+            question: item.q,
+            choiceIndex: optIdx + 1,
+            choiceText: item.options[optIdx]
+          });
+        }
+      });
+
+      const banner = document.getElementById("errorBanner");
+      if (firstMissing) {
+        banner.style.display = "block";
+        firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      banner.style.display = "none";
+
+      const name = document.getElementById("respondentName").value.trim() || "未填寫";
+      const group = document.getElementById("respondentGroup").value.trim() || "未填寫";
+      const now = new Date().toLocaleString("zh-TW");
+
+      document.getElementById("resultMeta").textContent = `填答者：${name} ｜ 場次：${group} ｜ 完成時間：${now}`;
+      document.getElementById("summaryList").innerHTML = answers.map(a => `
+        <div class="summary-item">
+          <div style="font-weight:700;">第 ${a.num} 題：${a.question}</div>
+          <div style="color:var(--primary); margin-top:4px;">✔ 您的選擇（選項 ${a.choiceIndex}）：${a.choiceText}</div>
+        </div>
+      `).join("");
+
+      window._latestSubmission = { type: "前測", name, group, time: now, answers };
+
+      formEl.style.display = "none";
+      document.getElementById("submitArea").style.display = "none";
+      document.getElementById("resultCard").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function editAgain() {
+      formEl.style.display = "block";
+      document.getElementById("submitArea").style.display = "flex";
+      document.getElementById("resultCard").style.display = "none";
+    }
+
+    function resetQuiz() {
+      document.getElementById("quizForm").reset();
+      document.querySelectorAll(".opt-label").forEach(el => el.classList.remove("selected"));
+      document.querySelectorAll(".q-card").forEach(el => el.classList.remove("unanswered"));
+      document.getElementById("errorBanner").style.display = "none";
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function copyResult() {
+      const data = window._latestSubmission;
+      if (!data) return;
+      const lines = [
+        `【更年期健康衛教－${data.type}問卷回報】`,
+        `填答者：${data.name}`,
+        `場次：${data.group}`,
+        `時間：${data.time}`,
+        `------------------------`,
+        ...data.answers.map(a => `第${a.num}題：(${a.choiceIndex}) ${a.choiceText}`)
+      ];
+      navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("已複製回報文字！"));
+    }
+
+    function downloadCSV() {
+      const data = window._latestSubmission;
+      if (!data) return;
+      const headers = ["問卷類型", "填答者", "場次", "完成時間", ...data.answers.map(a => `第${a.num}題`)];
+      const row = [data.type, data.name, data.group, data.time, ...data.answers.map(a => `(${a.choiceIndex}) ${a.choiceText}`)];
+      const escapeCsv = val => `"${String(val).replace(/"/g, '""')}"`;
+      const csvContent = "\uFEFF" + [headers.map(escapeCsv).join(","), row.map(escapeCsv).join(",")].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `更年期衛教_前測_${data.name}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
