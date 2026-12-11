@@ -5,6 +5,7 @@ import io
 import json
 import os
 import sqlite3
+import secrets
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -12,6 +13,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "1" / "survey_responses.sqlite3"
 ADMIN_PASSWORD = os.environ.get("SURVEY_ADMIN_PASSWORD", "")
+ACTIVE_ADMIN_SESSIONS = set()
 
 
 def init_database():
@@ -58,6 +60,15 @@ def get_responses():
 class SurveyHandler(BaseHTTPRequestHandler):
     server_version = "MenopauseSurveyServer/1.0"
 
+    def require_admin_silent(self):
+        cookie_header = self.headers.get("Cookie", "")
+        session_tokens = [
+            part.strip().split("=", 1)[1]
+            for part in cookie_header.split(";")
+            if part.strip().startswith("survey_admin=")
+        ]
+        return bool(session_tokens and session_tokens[0] in ACTIVE_ADMIN_SESSIONS)
+
     def do_HEAD(self):
         path = unquote(urlparse(self.path).path)
         if path == "/":
@@ -96,10 +107,17 @@ class SurveyHandler(BaseHTTPRequestHandler):
 
     def require_admin(self):
         authorization = self.headers.get("Authorization", "")
+        cookie_header = self.headers.get("Cookie", "")
+        session_tokens = [
+            part.strip().split("=", 1)[1]
+            for part in cookie_header.split(";")
+            if part.strip().startswith("survey_admin=")
+        ]
+        if session_tokens and session_tokens[0] in ACTIVE_ADMIN_SESSIONS:
+            return True
+
         if not authorization.startswith("Basic "):
-            self.send_response(401)
-            self.send_header("WWW-Authenticate", 'Basic realm="Survey Admin"')
-            self.end_headers()
+            self.send_json(401, {"error": "Unauthorized"})
             return False
 
         try:
@@ -116,6 +134,28 @@ class SurveyHandler(BaseHTTPRequestHandler):
         return True
 
     def do_POST(self):
+        if urlparse(self.path).path == "/api/admin/login":
+            try:
+                content_length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(content_length).decode("utf-8"))
+                password = str(payload.get("password", ""))
+                if not hmac.compare_digest(password, ADMIN_PASSWORD):
+                    self.send_json(401, {"error": "Invalid password"})
+                    return
+                token = secrets.token_urlsafe(32)
+                ACTIVE_ADMIN_SESSIONS.add(token)
+                body = json.dumps({"ok": True}, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Set-Cookie", f"survey_admin={token}; Path=/; HttpOnly; Secure; SameSite=Lax")
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                self.send_json(400, {"error": "Invalid JSON"})
+                return
+
         if urlparse(self.path).path != "/api/responses":
             self.send_json(404, {"error": "Not found"})
             return
@@ -166,9 +206,10 @@ class SurveyHandler(BaseHTTPRequestHandler):
         path = unquote(urlparse(self.path).path)
 
         if path == "/admin" or path == "/admin.html":
-            if not self.require_admin():
-                return
-            path = "/1/admin.html"
+            if not self.require_admin_silent():
+                path = "/1/admin-login.html"
+            else:
+                path = "/1/admin.html"
 
         if path == "/api/admin/responses":
             if not self.require_admin():
